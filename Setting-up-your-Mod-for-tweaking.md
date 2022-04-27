@@ -27,7 +27,7 @@ The result might look something like this for you:
 This will enable a user to edit the HasBuildingBaseTiles node through the Mod Tweaker.
 
 ## Best Practice
-Instead of selecting a value with a complex path, make a seperate ModOp that you can edit. This will minimize the amount of code overwritten by the Tweaker. 
+Instead of selecting a value with a complex path, make a seperate ModOp that you use for exposing. This will minimize the amount of code overwritten by the Tweaker and only change what you need to change.
 
 ```XML
 <ModOp GUID="8857100" Type="replace" Path="/Values/Maintenance/Maintenances/Item[Product='1010017']/Amount" ModOpID="Heater">
