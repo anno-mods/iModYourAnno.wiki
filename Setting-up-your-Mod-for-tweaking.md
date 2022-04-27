@@ -6,7 +6,7 @@ Values you edited are stored locally.
 
 ## How to expose a value?
 
-1. Create an ImyaExpose node. 
+1. Create an ImyaExpose node in the ModOps section of your document
 2. The ImyaExpose needs a ModOpID to specify which ModOps it will be used on. 
 3. Add that ID to the ModOps the ImyaExpose should be applied to.
 4. The ImyaExpose needs a unique ExposeID to identify the value for saving.
