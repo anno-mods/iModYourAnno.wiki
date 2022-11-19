@@ -17,16 +17,17 @@ Values you edited are stored locally in `.imya/tweaks` in your game folder.
 Simply add a  ModOpID Attribute to your modop, like this:
 
 ```XML
-<ModOp GUID="8857100" Type="replace" Path="/Values/Blocking" ModOpID="BaseTiles">
-    <Blocking>
-         <HasBuildingBaseTiles>1</HasBuildingBaseTiles>
-    </Blocking>
+<ModOp Path="/TextExport/Texts" Type="add" ModOpID="HeaterText" Skip="1">
+  <Text>
+    <GUID>8857100</GUID>
+    <Text>Gas Heater</Text>
+  </Text>
 </ModOp>
 ```
 
-## Create a simple expose instruction
+### Create a simple expose instruction
 
-1. Create an `ImyaExpose` node in your document, like you would create a ModOp.
+1. Create an `ImyaExpose` node in your document, like you would normally create a ModOp.
 2. Give your ImyaExpose node a **unique (!!)** ID, in the Attribute `ExposeID`. This ID will be used for saving the value.
 > Do not change the ExposeID when distributing an update to your mod, or all tweaks users make will be lost on their side.
 
@@ -39,12 +40,18 @@ Simply add a  ModOpID Attribute to your modop, like this:
 The resulting expose instruction might look something like this for you:
 
 ```XML
-<ImyaExpose Path="self::Blocking/HasBuildingBaseTiles" ModOpID="BaseTiles" ExposeID="HasBaseTiles" />
+<ImyaExpose Path="self::Text/Text" ModOpID="HeaterText" ExposeID="HeaterText" />
 ```
 
-This will enable a user to edit the HasBuildingBaseTiles node through the Mod Tweaker.
+If you did everything correctly, it should show up like this in the mod tweaker: 
 
-## Best Practice
+![image](https://user-images.githubusercontent.com/51975164/202869314-6d438c87-ce07-436b-b9d6-63a7e5be72e7.png)
+
+### Descriptions
+
+If you want to add a description to be shown, you can add a `Description` attribute to your ImyaExpose node. 
+
+# Best Practice Guidelines
 Instead of selecting a value with a complex path, make a seperate ModOp that you use for exposing. This will minimize the amount of code overwritten by the Tweaker and only change what you need to change.
 
 ```XML
@@ -56,5 +63,89 @@ Instead of selecting a value with a complex path, make a seperate ModOp that you
 
 > Skips and Includes are Automatically added to your file. You do not need to do anything regarding this. This is only done once there are actual tweaks being generated.
 
-## Advanced Expose Instructions
+# Advanced Expose Instructions
+
+Since editing in text fields might not always be the preferred choice, imya offers a variety of different expose instructions. 
+
+## Enumerations
+
+An enumeration allows the user to select from a few predefined options in a ComboBox control. 
+
+1. Add `Kind="Enum"` as an Attribute to your `ImyaExpose` Node
+2. Add a `FixedValues` node inside
+3. Add the predefined values into `FixedValues` in nodes called `Value`
+
+### Code sample:
+```XML
+<ImyaExpose Path="self::CycleTime" ModOpID="HeaterCycleTime" ExposeID="CycleTime" Description="The Heaters Production Time in Seconds" Kind="Enum">
+  <FixedValues>
+    <Value>30</Value>
+    <Value>60</Value>
+    <Value>90</Value>
+    <Value>120</Value>
+  </FixedValues>
+</ImyaExpose>
+```
+
+![image](https://user-images.githubusercontent.com/51975164/202869422-cd681cb7-1f5a-4393-9199-41965c4e1ed9.png)
+
+## Sliders
+
+A slider is useful for when you want a value to be tweaked in a certain range. 
+
+1. Add `Kind="Slider"` to your `ImyaExpose` node as an attribute
+2. Add a `SliderDefinition` node inside the `ImyaExpose`
+3. Specify the `Min`, `Max` and `Stepping` Attributes on the SliderDefinition node
+> Min & Max should be obvious. Stepping controls the granularity with which the value can be tweaked. 
+
+### Code sample
+```XML
+<ImyaExpose Path="self::HeatRange" ModOpID="HeaterRange" ExposeID="HeaterRange" Description="The Range of the Gas Heater in Tiles" Kind="Slider">
+  <SliderDefinition Min="20" Max="40" Stepping="1" />
+</ImyaExpose>
+```
+
+![image](https://user-images.githubusercontent.com/51975164/202869740-f95ed72d-8146-4f77-babe-7556f2ad82fb.png)
+
+## Toggles
+
+Despite looking like a simple On-/Off switch (okay, it is one), toggles are immensely powerful, since you can also modify XML code through them.
+
+1. Add `Kind="Toggle"` to your `ImyaExpose` node as an attribute
+2. Add an `AltValue` node inside. 
+3. Add alternative XML into your `AltValue` node.
+
+> Toggle logic:
+>- On: Original ModOp code gets used.
+>- Off: AltValue code gets used.
+
+### Code sample:
+```XML
+<ImyaExpose Path="." ModOpID="HeaterPausable" ExposeID="HeaterPausable" Description="Sets whether the Heater can be paused in the menu" Kind="Toggle">
+  <AltValue>
+    <ThisIsATotallyDifferentNode>Proof that I replaced the node</ThisIsATotallyDifferentNode>
+  </AltValue>
+</ImyaExpose>
+```
+
+The difference hopefully becomes clearer using this example:
+
+First the original modop:
+```XML
+<ModOp GUID="8857100" Type="replace" Path="/Values/Pausable/CanPauseManually" ModOpID="HeaterPausable" Skip="1">
+  <CanPauseManually>1</CanPauseManually>
+</ModOp>
+```
+
+And here is the generated result when using the AltValue.
+
+```XML
+<ModOp Path="/Values/Pausable/CanPauseManually" GUID="8857100" Type="replace">
+  <ThisIsATotallyDifferentNode>Proof that I replaced the node</ThisIsATotallyDifferentNode>
+</ModOp>
+```
+
+> If the toggle is true, the generated result will of course equal the original.
+
+
 
