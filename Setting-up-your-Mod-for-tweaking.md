@@ -147,5 +147,9 @@ And here is the generated result when using the AltValue.
 
 > If the toggle is true, the generated result will of course equal the original.
 
+# Titles
+
+To set a title for your file, use `<ImyaTweaks Title="YourTitle" />` on ModOp level
+
 
 
